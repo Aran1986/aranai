@@ -42,20 +42,17 @@ class AIClient:
         """
         messages = []
         
-        # اضافه کردن system message
         if system_message:
             messages.append({
                 "role": "system",
                 "content": system_message
             })
         
-        # اضافه کردن پیام کاربر
         messages.append({
             "role": "user",
             "content": prompt
         })
         
-        # ساخت payload
         data = {
             "messages": messages,
             "temperature": temperature,
@@ -63,11 +60,9 @@ class AIClient:
         }
         
         try:
-            # ارسال درخواست
             response = requests.post(self.api_url, json=data, timeout=120)
             response.raise_for_status()
             
-            # استخراج پاسخ
             result = response.json()
             ai_response = result["choices"][0]["message"]["content"]
             
@@ -155,15 +150,12 @@ Return the complete fixed code."""
             return False
 
 
-# تست
 if __name__ == "__main__":
     client = AIClient()
     
-    # تست اتصال
     if client.check_health():
         print("✅ اتصال به LM Studio برقرار است")
         
-        # تست تولید کد
         code = client.generate_code(
             "create a function that calculates fibonacci numbers",
             language="python"

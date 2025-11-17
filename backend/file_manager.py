@@ -52,7 +52,6 @@ class FileManager:
             items = sorted(path.iterdir(), key=lambda x: (x.is_file(), x.name))
             
             for item in items:
-                # نادیده گرفتن فایل‌ها/فولدرهای خاص
                 if item.name in self.ignored_files or item.name in self.ignored_dirs:
                     continue
                 
@@ -89,7 +88,6 @@ class FileManager:
         try:
             path = Path(file_path)
             
-            # فقط فایل‌های متنی
             text_extensions = {'.py', '.js', '.html', '.css', '.json', '.txt', '.md', '.yml', '.yaml'}
             
             if path.suffix.lower() not in text_extensions:
@@ -116,7 +114,6 @@ class FileManager:
         try:
             path = Path(file_path)
             
-            # ساخت فولدر والد در صورت نیاز
             path.parent.mkdir(parents=True, exist_ok=True)
             
             with open(path, 'w', encoding='utf-8') as f:
@@ -141,7 +138,6 @@ class FileManager:
         
         for ext in code_extensions:
             for file_path in self.project_root.rglob(f'*{ext}'):
-                # نادیده گرفتن فولدرهای خاص
                 if any(ignored in file_path.parts for ignored in self.ignored_dirs):
                     continue
                 
@@ -206,17 +202,13 @@ class FileManager:
         return context
 
 
-# تست
 if __name__ == "__main__":
-    # تست با پوشه فعلی
     fm = FileManager(".")
     
-    # نمایش ساختار
     structure = fm.get_project_structure()
     print("📁 Project Structure:")
     print(json.dumps(structure, indent=2, ensure_ascii=False))
     
-    # نمایش فایل‌های کد
     print("\n📝 Code Files:")
     code_files = fm.get_all_code_files()
     for f in code_files:

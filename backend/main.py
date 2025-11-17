@@ -13,7 +13,6 @@ from ai_client import AIClient
 from file_manager import FileManager
 
 
-# مدل‌های داده
 class CodeRequest(BaseModel):
     """درخواست تولید کد"""
     description: str
@@ -33,10 +32,8 @@ class FileContent(BaseModel):
     content: str
 
 
-# راه‌اندازی FastAPI
 app = FastAPI(title="AranAI Backend", version="1.0.0")
 
-# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -45,9 +42,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ماژول‌ها
 ai_client = AIClient()
-file_manager = FileManager(".")  # پوشه فعلی
+file_manager = FileManager(".")
 
 
 @app.get("/")
@@ -118,10 +114,8 @@ async def write_file(data: FileContent):
 async def generate_code(request: CodeRequest):
     """تولید کد با AI"""
     try:
-        # دریافت context پروژه
         context = file_manager.get_project_context()
         
-        # تولید کد
         code = ai_client.generate_code(
             description=request.description,
             language=request.language,
@@ -131,7 +125,6 @@ async def generate_code(request: CodeRequest):
         if code is None:
             raise HTTPException(status_code=500, detail="AI failed to generate code")
         
-        # ذخیره در فایل (اختیاری)
         if request.file_path:
             file_manager.write_file(request.file_path, code)
         
@@ -149,26 +142,22 @@ async def generate_code(request: CodeRequest):
 async def fix_code(request: FixRequest):
     """اصلاح کد با خطا"""
     try:
-        # خواندن فایل
         original_code = file_manager.read_file(request.file_path)
         
         if original_code is None:
             raise HTTPException(status_code=404, detail="File not found")
         
-        # backup
         file_manager.create_backup(request.file_path)
         
-        # اصلاح کد
         fixed_code = ai_client.fix_code(
             code=original_code,
             error_message=request.error_message,
-            language="python"  # فعلاً فقط Python
+            language="python"
         )
         
         if fixed_code is None:
             raise HTTPException(status_code=500, detail="AI failed to fix code")
         
-        # ذخیره کد جدید
         file_manager.write_file(request.file_path, fixed_code)
         
         return {
@@ -181,7 +170,6 @@ async def fix_code(request: FixRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# اجرا
 if __name__ == "__main__":
     print("🚀 Starting AranAI Backend...")
     print("📍 Server: http://localhost:8000")
